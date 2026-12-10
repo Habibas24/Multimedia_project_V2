@@ -9,12 +9,22 @@ ALIASES_PATH = os.path.join(BASE_DIR, "ai", "audio", "food_aliases.json")
 _food_table = pd.read_csv(CSV_PATH)
 _food_table["name"] = _food_table["name"].str.lower().str.strip()
 
-with open(ALIASES_PATH, encoding="utf-8") as f:
-    _alias_to_name = {
-        alias: name
-        for name, aliases in json.load(f).items()
+
+def _load_aliases():
+    """Load alternative names; return {} if the file is missing or broken."""
+    try:
+        with open(ALIASES_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+    return {
+        alias.lower().strip(): name
+        for name, aliases in data.items()
         for alias in aliases
     }
+
+
+_alias_to_name = _load_aliases()
 
 
 def normalize_name(food_name):
