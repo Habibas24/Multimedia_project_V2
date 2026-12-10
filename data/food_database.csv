@@ -1,0 +1,43 @@
+name,fdc_id,usda_description,calories_per_100g,protein_per_100g,carbs_per_100g,fat_per_100g
+rice,168880,"Rice, white, medium-grain, enriched, cooked",130.0,2.38,28.59,0.21
+fried rice,167668,"Restaurant, Chinese, fried rice, without meat",174.0,4.05,32.79,2.96
+bread,167532,"Bread, white wheat",238.0,10.66,43.91,2.15
+pasta,2708357,"Pasta, cooked",157.0,5.76,30.7,0.92
+oatmeal,2708380,"Oatmeal, NFS",76.0,2.18,11.2,2.63
+boiled potato,170114,"Potatoes, boiled, cooked in skin, flesh, with salt",87.0,1.87,20.13,0.1
+lentils,172421,"Lentils, mature seeds, cooked, boiled, without salt",116.0,9.02,20.13,0.38
+fava beans,173753,"Broadbeans (fava beans), mature seeds, cooked, boiled, without salt",110.0,7.6,19.65,0.4
+omelette,172185,"Egg, whole, cooked, omelet",154.0,10.57,0.64,11.66
+boiled egg,173424,"Egg, whole, cooked, hard-boiled",155.0,12.58,1.12,10.61
+grilled chicken,171477,"Chicken, broilers or fryers, breast, meat only, cooked, roasted",165.0,31.02,0.0,3.57
+chicken wings,2706060,"Chicken wing, rotisserie",257.0,23.4,0.6,18.0
+steak,2705824,"Beef, steak, NFS",229.0,27.0,0.0,12.9
+grilled salmon,2706287,"Fish, salmon, grilled",259.0,25.9,0.0,16.5
+tuna,2706311,"Fish, tuna, canned",85.0,19.0,0.08,0.94
+falafel,2707408,Falafel,514.0,8.28,29.0,41.2
+hummus,2707402,"Hummus, plain",243.0,7.35,14.9,17.1
+milk,2705385,"Milk, whole",61.0,3.27,4.63,3.2
+yogurt,170886,"Yogurt, plain, low fat",63.0,5.25,7.04,1.55
+cheddar cheese,2705709,"Cheese, Cheddar",409.0,23.3,2.44,34.0
+apple,171689,"Apples, raw, without skin",48.0,0.27,12.76,0.13
+banana,173944,"Bananas, raw",89.0,1.09,22.84,0.33
+orange,2709171,"Orange, raw",50.0,0.92,11.8,0.14
+tomato,2709719,"Tomatoes, raw",20.0,0.82,4.04,0.31
+cucumber,2709784,"Cucumber, raw",16.0,0.62,2.95,0.18
+caesar salad,2709591,"Caesar salad, with romaine, no dressing",77.0,4.0,7.49,3.41
+greek salad,2709830,"Greek Salad, no dressing",48.0,2.75,4.35,2.26
+pizza,172041,"PIZZA HUT 12"" Cheese Pizza, Pan Crust",280.0,11.73,29.93,12.56
+hamburger,2706920,"Hamburger, NFS",288.0,17.5,20.7,14.4
+hot dog,2706166,"Hot dog, NFS",310.0,11.7,2.89,28.0
+club sandwich,2706993,Club sandwich on white,222.0,15.1,23.1,7.48
+french fries,2709458,"Potato, french fries, from fresh, fried",198.0,1.93,18.5,13.1
+spaghetti bolognese,167680,"Restaurant, Italian, spaghetti with meat sauce",121.0,5.79,16.4,3.59
+lasagna,2708750,Lasagna with meat,139.0,7.45,16.2,4.97
+sushi,2708959,"Sushi, NFS",94.0,2.92,18.4,0.67
+ice cream,167575,"Ice creams, vanilla",207.0,3.5,23.6,11.0
+pancakes,175009,"Pancakes, plain, prepared from recipe",227.0,6.4,28.3,9.7
+waffles,2708325,"Waffle, plain",373.0,8.7,41.5,18.8
+french toast,2708335,"French toast, plain",273.0,10.4,32.3,11.4
+donuts,2708062,"Doughnut, NFS",426.0,5.52,49.5,22.9
+chocolate cake,2707868,"Cake or cupcake, chocolate, no icing",303.0,5.08,43.3,13.2
+cheesecake,2707861,"Cheesecake, plain",399.0,5.29,34.8,26.5
