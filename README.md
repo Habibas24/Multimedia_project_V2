@@ -11,7 +11,7 @@ pip install pandas requests python-dotenv
 python services/nutrition_service.py
 python services/calorie_calculator.py
 ```
-
+- To add foods: edit FOODS in build_food_database.py and run it (needs a USDA key in .env).
 
 ## Nutrition
 ```python
