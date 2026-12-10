@@ -12,12 +12,6 @@ python services/nutrition_service.py
 python services/calorie_calculator.py
 ```
 
-## Rebuild the database (optional)
-The CSV is already included. To rebuild it, copy `.env.example` to `.env`,
-add your USDA API key, then run:
-```
-python build_food_database.py
-```
 
 ## Nutrition
 ```python
