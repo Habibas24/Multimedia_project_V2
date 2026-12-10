@@ -1,4 +1,4 @@
-# Data & Nutrition Analysis (Member 1)
+# Data & Nutrition Analysis 
 
 ## Setup
 Run all commands from the project root folder (`NutriTrack-AI`).
