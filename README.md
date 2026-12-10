@@ -1,11 +1,5 @@
 # Data & Nutrition Analysis 
 
-## Setup
-Run all commands from the project root folder (`NutriTrack-AI`).
-```
-pip install pandas requests python-dotenv
-```
-
 ## Test
 ```
 python services/nutrition_service.py
