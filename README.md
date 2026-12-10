@@ -11,7 +11,6 @@ pip install pandas requests python-dotenv
 python services/nutrition_service.py
 python services/calorie_calculator.py
 ```
-- To add foods: edit FOODS in build_food_database.py and run it (needs a USDA key in .env).
 
 ## Nutrition
 ```python
@@ -47,3 +46,4 @@ calculate_daily_calories(70, 170, 25, "female", "moderate", "lose")
 - Nutrition values come from USDA FoodData Central.
 - Salads have no dressing, chocolate cake has no icing, hot dog has no bun.
 - `food_aliases.json` is shared with the audio part.
+- To add foods: edit FOODS in build_food_database.py and run it (needs a USDA key in .env).
