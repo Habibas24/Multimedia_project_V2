@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+uploads/images/*
+!uploads/images/.gitkeep
+uploads/audio/*
+!uploads/audio/.gitkeep
+data/*.csv
+!data/.gitkeep
+models/
+.DS_Store
