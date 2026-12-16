@@ -4,9 +4,8 @@ __pycache__/
 .venv/
 venv/
 *.db
-uploads/images/*
+
 !uploads/images/.gitkeep
-uploads/audio/*
 !uploads/audio/.gitkeep
 data/*.csv
 !data/.gitkeep
