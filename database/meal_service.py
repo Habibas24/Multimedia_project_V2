@@ -1,106 +1,170 @@
-"""Save / retrieve users and meals. Called by Member 3's backend routes."""
-from datetime import date as _date
+
+"""Save / retrieve users and meals. Called by backend routes."""
 
 from .db import get_connection
 
 
 # ---------- Users ----------
+
 def create_user(name, age, gender, height_cm, weight_kg,
                 goal="maintain", activity_level="moderate",
-                daily_calorie_goal=None) -> int:
+                daily_calorie_goal=None):
     with get_connection() as conn:
         cur = conn.execute(
-            """INSERT INTO Users (name, age, gender, height_cm, weight_kg,
-                                  goal, activity_level, daily_calorie_goal)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (name, age, gender, height_cm, weight_kg,
-             goal, activity_level, daily_calorie_goal),
+            """INSERT INTO Users (
+                name, age, gender, height_cm, weight_kg,
+                goal, activity_level, daily_calorie_goal
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                name, age, gender, height_cm, weight_kg,
+                goal, activity_level, daily_calorie_goal
+            ),
         )
         return cur.lastrowid
 
 
 def get_user(user_id):
     with get_connection() as conn:
-        row = conn.execute("SELECT * FROM Users WHERE id = ?", (user_id,)).fetchone()
+        row = conn.execute(
+            "SELECT * FROM Users WHERE id = ?",
+            (user_id,)
+        ).fetchone()
+
         return dict(row) if row else None
 
 
-def update_calorie_goal(user_id, daily_calorie_goal) -> None:
+def update_calorie_goal(user_id, daily_calorie_goal):
     with get_connection() as conn:
-        conn.execute("UPDATE Users SET daily_calorie_goal = ? WHERE id = ?",
-                     (daily_calorie_goal, user_id))
+        conn.execute(
+            "UPDATE Users SET daily_calorie_goal = ? WHERE id = ?",
+            (daily_calorie_goal, user_id)
+        )
 
 
 # ---------- Meals ----------
-def save_meal(user_id, foods, meal_type="other") -> int:
-    """foods: list of dicts with name, quantity_g, calories, protein, carbs, fat.
-    Returns the new meal id."""
+
+def save_meal(user_id, foods, meal_type="other"):
+    """Save a meal and its food items in one transaction."""
+
     if not foods:
         raise ValueError("foods must not be empty")
-    with get_connection() as conn:  # one transaction: all items or nothing
+
+    with get_connection() as conn:
         cur = conn.execute(
-            "INSERT INTO Meals (user_id, meal_type) VALUES (?, ?)",
-            (user_id, meal_type),
+            """INSERT INTO Meals (user_id, meal_type)
+               VALUES (?, ?)""",
+            (user_id, meal_type)
         )
+
         meal_id = cur.lastrowid
+
         conn.executemany(
-            """INSERT INTO MealItems (meal_id, name, quantity_g, calories,
-                                      protein, carbs, fat)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
-            [(meal_id, f["name"], f["quantity_g"], f["calories"],
-              f.get("protein", 0), f.get("carbs", 0), f.get("fat", 0))
-             for f in foods],
+            """INSERT INTO MealItems (
+                meal_id, name, quantity_g, calories,
+                protein, carbs, fat
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            [
+                (
+                    meal_id,
+                    food["name"],
+                    food["quantity_g"],
+                    food["calories"],
+                    food.get("protein", 0),
+                    food.get("carbs", 0),
+                    food.get("fat", 0)
+                )
+                for food in foods
+            ]
         )
+
         return meal_id
 
 
 def get_meal_history(user_id):
-    """All meals of the user, newest first, each with its items and totals."""
+    """Return all user meals, newest first."""
+
     with get_connection() as conn:
         meals = conn.execute(
-            "SELECT * FROM Meals WHERE user_id = ? ORDER BY created_at DESC, id DESC",
-            (user_id,),
+            """SELECT * FROM Meals
+               WHERE user_id = ?
+               ORDER BY created_at DESC, id DESC""",
+            (user_id,)
         ).fetchall()
+
         history = []
-        for m in meals:
-            items = [dict(r) for r in conn.execute(
-                "SELECT name, quantity_g, calories, protein, carbs, fat "
-                "FROM MealItems WHERE meal_id = ?", (m["id"],))]
+
+        for meal in meals:
+            items = [
+                dict(row)
+                for row in conn.execute(
+                    """SELECT name, quantity_g, calories,
+                              protein, carbs, fat
+                       FROM MealItems
+                       WHERE meal_id = ?""",
+                    (meal["id"],)
+                )
+            ]
+
             history.append({
-                "meal_id": m["id"],
-                "meal_type": m["meal_type"],
-                "created_at": m["created_at"],
+                "meal_id": meal["id"],
+                "meal_type": meal["meal_type"],
+                "created_at": meal["created_at"],
                 "items": items,
-                "total_calories": round(sum(i["calories"] for i in items), 1),
+                "total_calories": round(
+                    sum(item["calories"] for item in items), 1
+                )
             })
+
         return history
 
 
 def get_daily_summary(user_id, day=None):
-    """Totals for one day (default: today) + goal, for the dashboard."""
-    day = day or _date.today().isoformat()
+    """Return daily nutrition totals and remaining calories."""
+
     with get_connection() as conn:
-        t = conn.execute(
-            """SELECT COALESCE(SUM(mi.calories), 0) AS calories,
-                      COALESCE(SUM(mi.protein),  0) AS protein,
-                      COALESCE(SUM(mi.carbs),    0) AS carbs,
-                      COALESCE(SUM(mi.fat),      0) AS fat,
-                      COUNT(DISTINCT m.id)          AS meals_count
-               FROM Meals m JOIN MealItems mi ON mi.meal_id = m.id
-               WHERE m.user_id = ? AND date(m.created_at) = ?""",
-            (user_id, day),
+
+        # Use SQLite UTC date consistently with created_at.
+        if day is None:
+            day = conn.execute(
+                "SELECT date('now')"
+            ).fetchone()[0]
+
+        totals = conn.execute(
+            """SELECT
+                   COALESCE(SUM(mi.calories), 0) AS calories,
+                   COALESCE(SUM(mi.protein), 0) AS protein,
+                   COALESCE(SUM(mi.carbs), 0) AS carbs,
+                   COALESCE(SUM(mi.fat), 0) AS fat,
+                   COUNT(DISTINCT m.id) AS meals_count
+               FROM Meals m
+               JOIN MealItems mi ON mi.meal_id = m.id
+               WHERE m.user_id = ?
+                 AND date(m.created_at) = ?""",
+            (user_id, day)
         ).fetchone()
-        u = conn.execute("SELECT daily_calorie_goal FROM Users WHERE id = ?",
-                         (user_id,)).fetchone()
-    goal = u["daily_calorie_goal"] if u else None
-    cal = round(t["calories"], 1)
+
+        user = conn.execute(
+            """SELECT daily_calorie_goal
+               FROM Users
+               WHERE id = ?""",
+            (user_id,)
+        ).fetchone()
+
+    goal = user["daily_calorie_goal"] if user else None
+    calories = round(totals["calories"], 1)
+
     return {
         "date": day,
-        "calories": cal,
-        "protein": round(t["protein"], 1),
-        "carbs": round(t["carbs"], 1),
-        "fat": round(t["fat"], 1),
-        "meals_count": t["meals_count"],
+        "calories": calories,
+        "protein": round(totals["protein"], 1),
+        "carbs": round(totals["carbs"], 1),
+        "fat": round(totals["fat"], 1),
+        "meals_count": totals["meals_count"],
         "calorie_goal": goal,
-        "remaining_calories": round(goal - cal, 1) if goal else None,
+        "remaining_calories": (
+            round(goal - calories, 1)
+            if goal is not None else None
+        )
     }
