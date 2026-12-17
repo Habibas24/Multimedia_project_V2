@@ -1,11 +1,19 @@
 
 document.addEventListener("DOMContentLoaded", () => {
+  // =========================
+  // User check
+  // =========================
+
   const userId = localStorage.getItem("nutriTrackUserId");
 
   if (!userId) {
     window.location.href = "profile.html";
     return;
   }
+
+  // =========================
+  // HTML elements
+  // =========================
 
   const methods = document.querySelectorAll(".input-method");
 
@@ -32,16 +40,30 @@ document.addEventListener("DOMContentLoaded", () => {
   const reviewError = document.getElementById("reviewError");
   const nutritionError = document.getElementById("nutritionError");
 
+  const detectionMessage = document.getElementById("detectionMessage");
+
   let selectedMethod = "photo";
   let detectedFoods = [];
   let previewFoods = [];
 
-  function showError(element, message) {
+  // =========================
+  // Helper functions
+  // =========================
+
+  function showMessage(element, message, type = "error") {
+    if (!element) return;
+
     element.textContent = message;
-    element.classList.remove("hidden");
+    element.className = `message ${type}`;
+  }
+
+  function showError(element, message) {
+    showMessage(element, message, "error");
   }
 
   function clearError(element) {
+    if (!element) return;
+
     element.textContent = "";
     element.classList.add("hidden");
   }
@@ -52,19 +74,24 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showFilePreview(container, file) {
+    if (!container) return;
+
     container.replaceChildren();
 
     const name = document.createElement("strong");
     name.textContent = file.name;
 
     const size = document.createElement("small");
-    size.textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+    size.textContent =
+      `${(file.size / 1024 / 1024).toFixed(2)} MB`;
 
     container.append(name, size);
     container.classList.remove("hidden");
   }
 
-  // Choose one input method
+  // =========================
+  // Choose input method
+  // =========================
 
   methods.forEach(button => {
     button.addEventListener("click", () => {
@@ -74,15 +101,32 @@ document.addEventListener("DOMContentLoaded", () => {
         method.classList.toggle("active", method === button);
       });
 
-      photoInput.classList.toggle("hidden", selectedMethod !== "photo");
-      audioInput.classList.toggle("hidden", selectedMethod !== "audio");
-      textInput.classList.toggle("hidden", selectedMethod !== "text");
+      photoInput.classList.toggle(
+        "hidden",
+        selectedMethod !== "photo"
+      );
+
+      audioInput.classList.toggle(
+        "hidden",
+        selectedMethod !== "audio"
+      );
+
+      textInput.classList.toggle(
+        "hidden",
+        selectedMethod !== "text"
+      );
 
       clearError(inputError);
     });
   });
 
+  // =========================
+  // Photo preview
+  // =========================
+
   photoFile.addEventListener("change", () => {
+    clearError(inputError);
+
     if (photoFile.files[0]) {
       showFilePreview(
         document.getElementById("photoPreview"),
@@ -91,7 +135,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // =========================
+  // Audio preview
+  // =========================
+
   audioFile.addEventListener("change", () => {
+    clearError(inputError);
+
     if (audioFile.files[0]) {
       showFilePreview(
         document.getElementById("audioPreview"),
@@ -100,10 +150,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // =========================
   // Analyze input
+  // =========================
 
-  analyzeButton.addEventListener("click", async () => {
+  analyzeButton.addEventListener("click", async (event) => {
+    event.preventDefault();
+
     clearError(inputError);
+
+    if (typeof API === "undefined") {
+      showError(
+        inputError,
+        "API is not loaded. Check that api.js is connected."
+      );
+      return;
+    }
 
     setLoading(
       analyzeButton,
@@ -115,6 +177,10 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       let result;
 
+      // -------------------------
+      // Photo analysis
+      // -------------------------
+
       if (selectedMethod === "photo") {
         const file = photoFile.files[0];
 
@@ -122,22 +188,50 @@ document.addEventListener("DOMContentLoaded", () => {
           throw new Error("Please choose a food photo first.");
         }
 
-        showError(inputError, "Image selected. Sending to AI...");
+        showMessage(
+          inputError,
+          "Uploading image and analyzing...",
+          "success"
+        );
 
         result = await API.analyzeImage(file);
 
+        console.log("Image API response:", result);
+
+        if (!result || !result.food) {
+          throw new Error(
+            "The AI did not return a detected food."
+          );
+        }
+
         detectedFoods = [{
           name: result.food,
-          alternatives: (result.alternatives || []).map(item => item.name)
+          alternatives: (result.alternatives || [])
+            .map(item =>
+              typeof item === "string" ? item : item.name
+            )
+            .filter(Boolean)
         }];
       }
+
+      // -------------------------
+      // Audio analysis
+      // -------------------------
 
       else if (selectedMethod === "audio") {
         const file = audioFile.files[0];
 
         if (!file) {
-          throw new Error("Please choose an audio recording first.");
+          throw new Error(
+            "Please choose an audio recording first."
+          );
         }
+
+        showMessage(
+          inputError,
+          "Analyzing your audio...",
+          "success"
+        );
 
         result = await API.analyzeAudio(file);
 
@@ -147,12 +241,24 @@ document.addEventListener("DOMContentLoaded", () => {
         }));
       }
 
+      // -------------------------
+      // Text analysis
+      // -------------------------
+
       else {
         const text = mealText.value.trim();
 
         if (!text) {
-          throw new Error("Please describe the food you ate.");
+          throw new Error(
+            "Please describe your meal."
+          );
         }
+
+        showMessage(
+          inputError,
+          "Analyzing your text...",
+          "success"
+        );
 
         result = await API.analyzeText(text);
 
@@ -162,17 +268,36 @@ document.addEventListener("DOMContentLoaded", () => {
         }));
       }
 
+      // -------------------------
+      // Validate result
+      // -------------------------
+
       if (!detectedFoods.length) {
-        throw new Error("No food items were detected. Please try again.");
+        throw new Error(
+          "No food items were detected. Please try again."
+        );
       }
 
-      clearError(inputError);
+      // -------------------------
+      // Display detected foods
+      // -------------------------
 
       renderFoodItems();
 
-      reviewSection.classList.remove("hidden");
+      if (detectionMessage) {
+        detectionMessage.textContent =
+          result.message ||
+          "Please review the detected food before confirming.";
+
+        detectionMessage.classList.remove("hidden");
+      }
+
       nutritionSection.classList.add("hidden");
       successSection.classList.add("hidden");
+
+      reviewSection.classList.remove("hidden");
+
+      clearError(inputError);
 
       reviewSection.scrollIntoView({
         behavior: "smooth",
@@ -180,7 +305,13 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
     } catch (error) {
-      showError(inputError, error.message);
+      console.error("Meal analysis error:", error);
+
+      showError(
+        inputError,
+        error.message || "Something went wrong."
+      );
+
     } finally {
       setLoading(
         analyzeButton,
@@ -191,7 +322,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Create a food row
+  // =========================
+  // Create food row
+  // =========================
 
   function createFoodRow(food = {}) {
     const row = document.createElement("div");
@@ -212,6 +345,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     nameGroup.append(nameLabel, nameInput);
 
+    // AI alternatives
+
     if (food.alternatives && food.alternatives.length) {
       const alternativeLabel = document.createElement("small");
       alternativeLabel.textContent = "AI alternatives:";
@@ -222,12 +357,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const defaultOption = document.createElement("option");
       defaultOption.value = "";
       defaultOption.textContent = "Keep detected food";
+
       alternativeSelect.append(defaultOption);
 
       food.alternatives.forEach(alternative => {
         const option = document.createElement("option");
+
         option.value = alternative;
         option.textContent = alternative;
+
         alternativeSelect.append(option);
       });
 
@@ -237,8 +375,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
 
-      nameGroup.append(alternativeLabel, alternativeSelect);
+      nameGroup.append(
+        alternativeLabel,
+        alternativeSelect
+      );
     }
+
+    // Quantity
 
     const quantityGroup = document.createElement("div");
     quantityGroup.className = "food-quantity-group";
@@ -254,50 +397,82 @@ document.addEventListener("DOMContentLoaded", () => {
     quantityInput.placeholder = "e.g. 150";
     quantityInput.required = true;
 
-    quantityGroup.append(quantityLabel, quantityInput);
+    quantityGroup.append(
+      quantityLabel,
+      quantityInput
+    );
+
+    // Remove button
 
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.className = "remove-food-button";
     removeButton.textContent = "Remove";
+
     removeButton.addEventListener("click", () => {
       row.remove();
     });
 
-    row.append(nameGroup, quantityGroup, removeButton);
+    row.append(
+      nameGroup,
+      quantityGroup,
+      removeButton
+    );
 
     return row;
   }
+
+  // =========================
+  // Render food items
+  // =========================
 
   function renderFoodItems() {
     foodItemsList.replaceChildren();
 
     detectedFoods.forEach(food => {
-      foodItemsList.append(createFoodRow(food));
+      foodItemsList.append(
+        createFoodRow(food)
+      );
     });
   }
 
-  // Add a missing food manually
+  // =========================
+  // Add missing food manually
+  // =========================
 
-  document.getElementById("addFoodButton").addEventListener("click", () => {
-    foodItemsList.append(createFoodRow());
-  });
+  document
+    .getElementById("addFoodButton")
+    .addEventListener("click", () => {
+      foodItemsList.append(createFoodRow());
+    });
 
-  // Build the final foods list
+  // =========================
+  // Collect foods
+  // =========================
 
   function collectFoods() {
-    const rows = foodItemsList.querySelectorAll(".food-item-row");
+    const rows = foodItemsList.querySelectorAll(
+      ".food-item-row"
+    );
+
     const foods = [];
 
     rows.forEach(row => {
-      const name = row.querySelector(".food-name-input").value.trim();
+      const name = row
+        .querySelector(".food-name-input")
+        .value.trim();
+
       const quantity = Number(
         row.querySelector(".food-quantity-input").value
       );
 
-      if (!name || !Number.isFinite(quantity) || quantity <= 0) {
+      if (
+        !name ||
+        !Number.isFinite(quantity) ||
+        quantity <= 0
+      ) {
         throw new Error(
-          "Enter a valid food name and a quantity greater than zero for every item."
+          "Enter a valid food name and quantity greater than zero."
         );
       }
 
@@ -314,7 +489,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return foods;
   }
 
-  // Calculate nutrition preview
+  // =========================
+  // Calculate nutrition
+  // =========================
 
   calculateButton.addEventListener("click", async () => {
     clearError(reviewError);
@@ -332,10 +509,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const result = await API.previewMeal(foods);
 
       if (!result.success) {
-        throw new Error("Could not calculate meal nutrition.");
+        throw new Error(
+          "Could not calculate meal nutrition."
+        );
       }
 
       previewFoods = foods;
+
       renderNutrition(result);
 
       nutritionSection.classList.remove("hidden");
@@ -347,6 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     } catch (error) {
       showError(reviewError, error.message);
+
     } finally {
       setLoading(
         calculateButton,
@@ -356,6 +537,10 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     }
   });
+
+  // =========================
+  // Render nutrition
+  // =========================
 
   function renderNutrition(result) {
     nutritionItems.replaceChildren();
@@ -380,6 +565,7 @@ document.addEventListener("DOMContentLoaded", () => {
       calories.textContent = `${item.calories} kcal`;
 
       card.append(details, calories);
+
       nutritionItems.append(card);
     });
 
@@ -396,17 +582,24 @@ document.addEventListener("DOMContentLoaded", () => {
       `${Number(result.total.fat).toFixed(1)} g`;
   }
 
-  // Go back and edit
+  // =========================
+  // Back to review
+  // =========================
 
-  document.getElementById("backToReviewButton").addEventListener("click", () => {
-    nutritionSection.classList.add("hidden");
-    reviewSection.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
+  document
+    .getElementById("backToReviewButton")
+    .addEventListener("click", () => {
+      nutritionSection.classList.add("hidden");
+
+      reviewSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
     });
-  });
 
+  // =========================
   // Confirm and save
+  // =========================
 
   confirmSaveButton.addEventListener("click", async () => {
     clearError(nutritionError);
@@ -415,7 +608,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const currentFoods = collectFoods();
 
       const unchanged =
-        JSON.stringify(currentFoods) === JSON.stringify(previewFoods);
+        JSON.stringify(currentFoods) ===
+        JSON.stringify(previewFoods);
 
       if (!unchanged) {
         throw new Error(
@@ -430,7 +624,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "Confirm & Save"
       );
 
-      const mealType = document.getElementById("mealType").value;
+      const mealType =
+        document.getElementById("mealType").value;
 
       const result = await API.saveMeal(
         userId,
@@ -439,7 +634,9 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       if (!result.success) {
-        throw new Error("The meal could not be saved.");
+        throw new Error(
+          "The meal could not be saved."
+        );
       }
 
       reviewSection.classList.add("hidden");
@@ -453,6 +650,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     } catch (error) {
       showError(nutritionError, error.message);
+
     } finally {
       setLoading(
         confirmSaveButton,
@@ -462,4 +660,5 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     }
   });
+
 });
