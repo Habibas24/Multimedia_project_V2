@@ -1,153 +1,152 @@
 
-document.addEventListener("DOMContentLoaded", async () => {
-  const userId = localStorage.getItem("nutriTrackUserId");
-  const userName = localStorage.getItem("nutriTrackUserName");
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | NutriTrack AI</title>
 
-  const message = document.getElementById("dashboardMessage");
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  if (!userId) {
-    window.location.href = "profile.html";
-    return;
-  }
+  <link rel="stylesheet" href="css/style.css">
 
-  document.getElementById("userName").textContent =
-    userName || "there";
+  <script src="js/api.js" defer></script>
+  <script src="js/dashboard.js" defer></script>
+</head>
 
-  function showMessage(text) {
-    message.textContent = text;
-    message.className = "message error";
-  }
+<body class="dashboard-page">
 
-  function formatNumber(value) {
-    return Number(value || 0).toLocaleString("en-US", {
-      maximumFractionDigits: 1
-    });
-  }
+  <header class="navbar dashboard-navbar">
+    <a class="brand" href="index.html">
+      <span class="brand-icon">N</span>
+      <span>NutriTrack<span class="brand-ai"> AI</span></span>
+    </a>
 
-  function displaySummary(summary) {
-    const calories = Number(summary.calories || 0);
-    const goal = Number(summary.calorie_goal || 0);
-    const remaining = Number(summary.remaining_calories || 0);
+    <nav class="nav-links">
+      <a class="active" href="dashboard.html">Dashboard</a>
+      <a href="meal.html">Add Meal</a>
+    </nav>
 
-    document.getElementById("consumedCalories").textContent =
-      formatNumber(calories);
+    <button id="logoutButton" class="btn btn-outline logout-btn">
+      Log Out
+    </button>
+  </header>
 
-    document.getElementById("calorieGoal").textContent =
-      `Goal: ${formatNumber(goal)} kcal`;
+  <main class="container dashboard-container">
 
-    document.getElementById("remainingCalories").textContent =
-      `${formatNumber(remaining)} kcal remaining`;
+    <section class="dashboard-heading">
+      <div>
+        <span class="eyebrow">YOUR DAILY OVERVIEW</span>
+        <h1>Welcome back, <span id="userName">there</span>!</h1>
+        <p>Here's how your nutrition is looking today.</p>
+      </div>
 
-    const percentage = goal > 0
-      ? Math.min((calories / goal) * 100, 100)
-      : 0;
+      <a href="meal.html" class="btn btn-primary">
+        <span>＋</span> Add Meal
+      </a>
+    </section>
 
-    document.getElementById("calorieProgressBar").style.width =
-      `${percentage}%`;
+    <section class="calorie-card">
+      <div class="calorie-info">
+        <span class="card-label">Daily Calorie Goal</span>
 
-    document.getElementById("caloriePercentage").textContent =
-      `${Math.round(percentage)}%`;
+        <div class="calorie-numbers">
+          <h2 id="consumedCalories">0</h2>
+          <span>kcal consumed</span>
+        </div>
 
-    document.getElementById("proteinValue").textContent =
-      formatNumber(summary.protein);
+        <div class="calorie-progress">
+          <div id="calorieProgressBar" class="calorie-progress-fill"></div>
+        </div>
 
-    document.getElementById("carbsValue").textContent =
-      formatNumber(summary.carbs);
+        <div class="calorie-footer">
+          <span id="calorieGoal">Goal: -- kcal</span>
+          <span id="remainingCalories">-- kcal remaining</span>
+        </div>
+      </div>
 
-    document.getElementById("fatValue").textContent =
-      formatNumber(summary.fat);
+      <div class="calorie-circle">
+        <div class="circle-inner">
+          <strong id="caloriePercentage">0%</strong>
+          <span>completed</span>
+        </div>
+      </div>
+    </section>
 
-    document.getElementById("mealsCount").textContent =
-      formatNumber(summary.meals_count);
-  }
+    <section class="dashboard-section">
+      <div class="section-title-row">
+        <div>
+          <h2>Nutrition Breakdown</h2>
+          <p>Your daily macronutrient intake.</p>
+        </div>
+      </div>
 
-  function displayHistory(meals) {
-    const container = document.getElementById("mealHistory");
+      <div class="macro-grid">
 
-    if (!meals || meals.length === 0) {
-      container.innerHTML = `
+        <article class="macro-card macro-protein">
+          <div class="macro-top">
+            <span class="macro-icon">P</span>
+            <span>Protein</span>
+          </div>
+          <h3><span id="proteinValue">0</span><small> g</small></h3>
+          <p>Protein consumed</p>
+        </article>
+
+        <article class="macro-card macro-carbs">
+          <div class="macro-top">
+            <span class="macro-icon">C</span>
+            <span>Carbohydrates</span>
+          </div>
+          <h3><span id="carbsValue">0</span><small> g</small></h3>
+          <p>Carbs consumed</p>
+        </article>
+
+        <article class="macro-card macro-fat">
+          <div class="macro-top">
+            <span class="macro-icon">F</span>
+            <span>Fat</span>
+          </div>
+          <h3><span id="fatValue">0</span><small> g</small></h3>
+          <p>Fat consumed</p>
+        </article>
+
+        <article class="macro-card macro-meals">
+          <div class="macro-top">
+            <span class="macro-icon">M</span>
+            <span>Meals</span>
+          </div>
+          <h3><span id="mealsCount">0</span></h3>
+          <p>Meals recorded today</p>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="dashboard-section history-section">
+
+      <div class="section-title-row">
+        <div>
+          <h2>Meal History</h2>
+          <p>Your recently recorded meals.</p>
+        </div>
+
+        <a href="meal.html" class="text-link">Add another meal →</a>
+      </div>
+
+      <div id="mealHistory" class="meal-history">
         <div class="empty-state">
           <div class="empty-icon">🍽️</div>
           <h3>No meals recorded yet</h3>
           <p>Your saved meals will appear here.</p>
-          <a href="meal.html" class="btn btn-primary">
-            Add Your First Meal
-          </a>
+          <a href="meal.html" class="btn btn-primary">Add Your First Meal</a>
         </div>
-      `;
-      return;
-    }
+      </div>
 
-    container.innerHTML = meals.map(meal => {
-      const items = Array.isArray(meal.items)
-        ? meal.items
-        : [];
+    </section>
 
-      const names = items
-        .map(item => escapeHTML(item.name))
-        .join(", ");
+    <div id="dashboardMessage" class="message hidden" role="alert"></div>
 
-      const mealType = escapeHTML(
-        meal.meal_type || "other"
-      );
+  </main>
 
-      const date = meal.created_at
-        ? new Date(meal.created_at.replace(" ", "T") + "Z")
-            .toLocaleString()
-        : "";
-
-      return `
-        <article class="history-card">
-          <div class="history-meal-icon">🍴</div>
-
-          <div class="history-details">
-            <h3>${capitalize(mealType)}</h3>
-            <p>${names || "Meal items"}</p>
-            <small>${escapeHTML(date)}</small>
-          </div>
-
-          <strong class="history-calories">
-            ${formatNumber(meal.total_calories)} kcal
-          </strong>
-        </article>
-      `;
-    }).join("");
-  }
-
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[character]);
-  }
-
-  function capitalize(value) {
-    return value.charAt(0).toUpperCase() + value.slice(1);
-  }
-
-  try {
-    const [summaryResult, historyResult] = await Promise.all([
-      API.getDailySummary(userId),
-      API.getMealHistory(userId)
-    ]);
-
-    if (!summaryResult.success) {
-      throw new Error("Could not load daily summary.");
-    }
-
-    displaySummary(summaryResult.summary);
-    displayHistory(historyResult.meals);
-
-  } catch (error) {
-    showMessage(error.message);
-  }
-
-  document.getElementById("logoutButton").addEventListener("click", () => {
-    localStorage.removeItem("nutriTrackUserId");
-    localStorage.removeItem("nutriTrackUserName");
-    window.location.href = "index.html";
-  });
-});
+</body>
+</html>
