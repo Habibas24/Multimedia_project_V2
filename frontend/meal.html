@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Meal | NutriTrack AI</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script src="js/api.js" defer></script>
+  <script src="js/meal.js" defer></script>
+</head>
+
+<body class="meal-page">
+
+<header class="navbar">
+  <a class="brand" href="index.html">
+    <span class="brand-icon">N</span>
+    <span>NutriTrack<span class="brand-ai"> AI</span></span>
+  </a>
+
+  <nav class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a class="active" href="meal.html">Add Meal</a>
+  </nav>
+
+  <a href="dashboard.html" class="nav-back">← Dashboard</a>
+</header>
+
+<main class="container meal-container">
+
+  <section class="meal-heading">
+    <span class="eyebrow">MEAL TRACKING</span>
+    <h1>Let's add your <span class="text-green">meal.</span></h1>
+    <p>Choose one way to tell us what you ate.</p>
+  </section>
+
+  <!-- Step 1: Choose input method -->
+
+  <section class="meal-panel">
+    <div class="meal-step-heading">
+      <span class="meal-step-number">01</span>
+      <div>
+        <h2>Choose your input method</h2>
+        <p>Select one method for this meal.</p>
+      </div>
+    </div>
+
+    <div class="input-method-grid">
+
+      <button class="input-method active" type="button" data-method="photo">
+        <span class="method-icon photo-icon">📷</span>
+        <strong>Photo</strong>
+        <small>Upload a food picture</small>
+      </button>
+
+      <button class="input-method" type="button" data-method="audio">
+        <span class="method-icon audio-icon">🎙️</span>
+        <strong>Audio</strong>
+        <small>Upload an English recording</small>
+      </button>
+
+      <button class="input-method" type="button" data-method="text">
+        <span class="method-icon text-icon">⌨️</span>
+        <strong>Text</strong>
+        <small>Describe what you ate</small>
+      </button>
+
+    </div>
+
+    <!-- Photo input -->
+
+    <div id="photoInput" class="input-area">
+      <label class="upload-area" for="photoFile">
+        <span class="upload-icon">📷</span>
+        <strong>Upload your meal photo</strong>
+        <small>JPG, JPEG, PNG or WEBP</small>
+        <span class="btn btn-outline upload-button">Choose Photo</span>
+      </label>
+
+      <input
+        id="photoFile"
+        type="file"
+        accept=".jpg,.jpeg,.png,.webp"
+        hidden
+      >
+
+      <div id="photoPreview" class="file-preview hidden"></div>
+    </div>
+
+    <!-- Audio input -->
+
+    <div id="audioInput" class="input-area hidden">
+      <label class="upload-area" for="audioFile">
+        <span class="upload-icon">🎙️</span>
+        <strong>Upload your voice recording</strong>
+        <small>WAV, MP3, M4A, OGG or FLAC</small>
+        <span class="btn btn-outline upload-button">Choose Audio</span>
+      </label>
+
+      <input
+        id="audioFile"
+        type="file"
+        accept=".wav,.mp3,.m4a,.ogg,.flac,audio/*"
+        hidden
+      >
+
+      <div id="audioPreview" class="file-preview hidden"></div>
+    </div>
+
+    <!-- Text input -->
+
+    <div id="textInput" class="input-area hidden">
+      <label for="mealText" class="field-label">
+        Describe your meal in English
+      </label>
+
+      <textarea
+        id="mealText"
+        class="meal-textarea"
+        rows="4"
+        placeholder="Example: I ate two boiled eggs and a banana."
+      ></textarea>
+
+      <p class="field-hint">
+        Mention the food items you ate. You will review their quantities in the next step.
+      </p>
+    </div>
+
+    <div id="inputError" class="message error hidden" role="alert"></div>
+
+    <button id="analyzeButton" class="btn btn-primary btn-full analyze-button">
+      Analyze My Meal →
+    </button>
+
+  </section>
+
+  <!-- Step 2: Review detected foods -->
+
+  <section id="reviewSection" class="meal-panel hidden">
+
+    <div class="meal-step-heading">
+      <span class="meal-step-number peach-step">02</span>
+      <div>
+        <h2>Review your food</h2>
+        <p>Check the detected items and enter each quantity in grams.</p>
+      </div>
+    </div>
+
+    <div id="detectionMessage" class="detection-message hidden"></div>
+
+    <div id="foodItemsList" class="food-items-list"></div>
+
+    <button id="addFoodButton" class="btn btn-outline add-food-button" type="button">
+      + Add another food
+    </button>
+
+    <div class="form-group meal-type-group">
+      <label for="mealType">Meal Type</label>
+      <select id="mealType">
+        <option value="breakfast">Breakfast</option>
+        <option value="lunch">Lunch</option>
+        <option value="dinner">Dinner</option>
+        <option value="snack">Snack</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+
+    <div id="reviewError" class="message error hidden" role="alert"></div>
+
+    <button id="calculateButton" class="btn btn-primary btn-full" type="button">
+      Calculate Nutrition →
+    </button>
+
+  </section>
+
+  <!-- Step 3: Nutrition preview -->
+
+  <section id="nutritionSection" class="meal-panel hidden">
+
+    <div class="meal-step-heading">
+      <span class="meal-step-number purple-step">03</span>
+      <div>
+        <h2>Nutrition Summary</h2>
+        <p>Review the calculated nutrition before saving.</p>
+      </div>
+    </div>
+
+    <div id="nutritionItems" class="nutrition-items"></div>
+
+    <div class="nutrition-total-card">
+      <span>Total Calories</span>
+      <strong><span id="totalCalories">0</span> kcal</strong>
+
+      <div class="nutrition-macros">
+        <div>
+          <span>Protein</span>
+          <strong id="totalProtein">0 g</strong>
+        </div>
+        <div>
+          <span>Carbs</span>
+          <strong id="totalCarbs">0 g</strong>
+        </div>
+        <div>
+          <span>Fat</span>
+          <strong id="totalFat">0 g</strong>
+        </div>
+      </div>
+    </div>
+
+    <div id="nutritionError" class="message error hidden" role="alert"></div>
+
+    <div class="confirmation-actions">
+      <button id="backToReviewButton" class="btn btn-outline" type="button">
+        Edit Meal
+      </button>
+
+      <button id="confirmSaveButton" class="btn btn-primary" type="button">
+        Confirm & Save
+      </button>
+    </div>
+
+  </section>
+
+  <div id="mealSuccess" class="meal-success hidden">
+    <div class="success-icon">✓</div>
+    <h2>Meal saved successfully!</h2>
+    <p>Your meal has been added to your daily nutrition summary.</p>
+    <a href="dashboard.html" class="btn btn-primary">Back to Dashboard →</a>
+  </div>
+
+</main>
+
+</body>
+</html>
