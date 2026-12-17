@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Profile | NutriTrack AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/profile.js" defer></script>
+</head>
+<body class="app-page">
+  <header class="navbar">
+    <a class="brand" href="index.html">
+      <span class="brand-icon">N</span>
+      <span>NutriTrack<span class="brand-ai"> AI</span></span>
+    </a>
+    <a href="index.html" class="nav-back">← Back to Home</a>
+  </header>
+
+  <main class="form-page container">
+    <div class="form-intro">
+      <span class="eyebrow">LET'S GET TO KNOW YOU</span>
+      <h1>Create your <span class="text-green">profile.</span></h1>
+      <p>Tell us a little about yourself to set up your nutrition dashboard.</p>
+    </div>
+
+    <form id="profileForm" class="form-card">
+      <div class="form-section-title">
+        <span class="form-section-icon">01</span>
+        <div>
+          <h2>Personal Information</h2>
+          <p>Basic details for your profile.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label for="name">Full Name</label>
+          <input id="name" name="name" type="text" placeholder="Enter your name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="age">Age</label>
+          <input id="age" name="age" type="number" min="1" placeholder="e.g. 22" required>
+        </div>
+
+        <div class="form-group">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender" required>
+            <option value="">Select gender</option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="height">Height (cm)</label>
+          <input id="height" name="height_cm" type="number" min="1" step="0.1" placeholder="e.g. 165" required>
+        </div>
+
+        <div class="form-group">
+          <label for="weight">Weight (kg)</label>
+          <input id="weight" name="weight_kg" type="number" min="1" step="0.1" placeholder="e.g. 60" required>
+        </div>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-section-title">
+        <span class="form-section-icon peach-icon">02</span>
+        <div>
+          <h2>Your Lifestyle</h2>
+          <p>Choose the options that describe your routine.</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="activity">Activity Level</label>
+        <select id="activity" name="activity_level" required>
+          <option value="">Choose your activity level</option>
+          <option value="sedentary">Sedentary – Little or no exercise</option>
+          <option value="light">Light – 1 to 3 days/week</option>
+          <option value="moderate">Moderate – 3 to 5 days/week</option>
+          <option value="active">Active – 6 to 7 days/week</option>
+          <option value="very_active">Very Active</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="goal">Your Goal</label>
+        <select id="goal" name="goal" required>
+          <option value="">Choose your goal</option>
+          <option value="lose">Lose Weight</option>
+          <option value="maintain">Maintain Weight</option>
+          <option value="gain">Gain Weight</option>
+        </select>
+      </div>
+
+      <div id="profileMessage" class="message hidden" role="alert"></div>
+
+      <button id="profileSubmit" class="btn btn-primary btn-full" type="submit">
+        Create My Profile <span>→</span>
+      </button>
+
+      <p class="form-note">Your information is used to set up your NutriTrack dashboard.</p>
+    </form>
+  </main>
+</body>
+</html>
