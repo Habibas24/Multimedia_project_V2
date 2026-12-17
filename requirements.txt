@@ -1,0 +1,32 @@
+# NutriTrack AI - Python dependencies
+# Install from the project root:
+#   python -m pip install -r requirements.txt
+
+# Backend API
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+
+# Data processing and nutrition database
+numpy>=1.26,<2.2
+pandas
+Pillow
+
+# Image recognition (Keras + TensorFlow backend)
+tensorflow
+keras
+huggingface-hub
+
+# Audio processing and speech recognition
+faster-whisper
+noisereduce
+soundfile
+librosa
+
+# Data analysis and charts
+matplotlib
+
+# Testing
+pytest
+httpx
